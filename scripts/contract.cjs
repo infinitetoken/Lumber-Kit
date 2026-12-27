@@ -13,10 +13,7 @@ const contractSchema = () => {
     path: path.join(root, 'src/{types,constants}/*.ts'),
     tsconfig: path.join(root, 'tsconfig.json'),
     type: '*',
-    expose: 'export',
-    // The generator brings its own TypeScript, older than the kit's, which can't read the shared tsconfig's newer
-    // options; `npm run typecheck` checks the types
-    skipTypeCheck: true
+    expose: 'export'
   })
   const { $schema, definitions } = generator.createSchema('*')
   return {
@@ -30,9 +27,10 @@ const contractSchema = () => {
 
 const serialize = (schema) => `${JSON.stringify(schema, null, 2)}\n`
 
-if (require.main === module) {
+// `--print` writes the schema to stdout and leaves the file alone, for the test
+if (process.argv.includes('--print')) {
+  process.stdout.write(serialize(contractSchema()))
+} else {
   fs.writeFileSync(schemaPath, serialize(contractSchema()))
   process.stdout.write(`Wrote ${path.relative(process.cwd(), schemaPath)}\n`)
 }
-
-module.exports = { contractSchema, schemaPath, serialize }

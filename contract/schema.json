@@ -4,280 +4,17 @@
   "title": "Lumber-Kit",
   "description": "Every type Lumber-Kit exports, generated from its TypeScript. A log's POST /logs body is LogIngestBody, and the plaintext a plugin encrypts into it is LogPayload.",
   "definitions": {
-    "Appearance": {
+    "ApiErrorCode": {
       "type": "string",
       "enum": [
-        "system",
-        "dark",
-        "light"
+        "APP_LIMIT",
+        "SEAT_LIMIT",
+        "GUEST_LIMIT",
+        "ALREADY_MEMBER",
+        "ALREADY_READS",
+        "ALREADY_INVITED",
+        "HAS_ACCOUNT"
       ]
-    },
-    "TimeClock": {
-      "type": "string",
-      "enum": [
-        "24h",
-        "12h"
-      ],
-      "description": "A 24-hour clock (`19:15:44`) or a 12-hour one (`7:15:44 PM`)."
-    },
-    "TimeZoneChoice": {
-      "type": "string",
-      "enum": [
-        "local",
-        "utc"
-      ],
-      "description": "The device's own time zone, or UTC."
-    },
-    "TimeFormat": {
-      "type": "object",
-      "properties": {
-        "clock": {
-          "$ref": "#/definitions/TimeClock"
-        },
-        "zone": {
-          "$ref": "#/definitions/TimeZoneChoice"
-        }
-      },
-      "required": [
-        "clock",
-        "zone"
-      ],
-      "additionalProperties": false,
-      "description": "How a user reads times, on every device: the clock, and the zone that times, days and hours are in (the log list, the heatmap, pushes)."
-    },
-    "PushToken": {
-      "type": "object",
-      "properties": {
-        "token": {
-          "type": "string"
-        },
-        "deviceId": {
-          "type": "string"
-        },
-        "platform": {
-          "type": "string",
-          "enum": [
-            "ios",
-            "android",
-            "web"
-          ]
-        },
-        "timeZone": {
-          "type": "string",
-          "description": "The device's IANA time zone, so a push can say a log's time as the device would."
-        }
-      },
-      "required": [
-        "token"
-      ],
-      "additionalProperties": false
-    },
-    "NotificationPreference": {
-      "type": "object",
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "minimumLevel": {
-          "type": "number"
-        },
-        "notes": {
-          "type": "boolean",
-          "description": "Whether new notes on this app push, over the account's `notes`; missing follows the account's."
-        },
-        "lastReadAt": {
-          "type": "string"
-        }
-      },
-      "additionalProperties": false
-    },
-    "NotificationPreferences": {
-      "type": "object",
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "minimumLevel": {
-          "type": "number"
-        },
-        "notes": {
-          "type": "boolean",
-          "description": "Whether new notes on the user's apps push; on unless false."
-        },
-        "perApp": {
-          "type": "object",
-          "additionalProperties": {
-            "$ref": "#/definitions/NotificationPreference"
-          }
-        }
-      },
-      "additionalProperties": false
-    },
-    "UserRecord": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "createdAt": {
-          "type": "string"
-        },
-        "updatedAt": {
-          "type": "string"
-        },
-        "email": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "publicKey": {
-          "type": "string"
-        },
-        "appearance": {
-          "$ref": "#/definitions/Appearance"
-        },
-        "color": {
-          "type": "string"
-        },
-        "imageUrl": {
-          "type": "string"
-        },
-        "timeFormat": {
-          "anyOf": [
-            {
-              "$ref": "#/definitions/TimeFormat"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Null until the user picks one (DEFAULT_TIME_FORMAT). Missing from an API before it was kept."
-        },
-        "agreedToTermsVersion": {
-          "type": "string"
-        },
-        "notificationPreferences": {
-          "$ref": "#/definitions/NotificationPreferences"
-        },
-        "pushTokens": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/PushToken"
-          }
-        },
-        "emailVerifiedAt": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "When the address was confirmed, null until it is. Missing from an API before email confirmation."
-        },
-        "notesReadAt": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "Per app, when the user last had its notes open, from any device. Missing from an API before it was kept."
-        }
-      },
-      "required": [
-        "id",
-        "createdAt",
-        "updatedAt",
-        "email",
-        "notificationPreferences",
-        "pushTokens"
-      ],
-      "additionalProperties": false,
-      "description": "Public user profile returned from API."
-    },
-    "TimeseriesBucket": {
-      "type": "object",
-      "properties": {
-        "date": {
-          "type": "string"
-        },
-        "count": {
-          "type": "number"
-        },
-        "byLevel": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "number"
-          }
-        }
-      },
-      "required": [
-        "date",
-        "count"
-      ],
-      "additionalProperties": false,
-      "description": "A single time bucket in a timeseries response. date is an ISO date string (YYYY-MM-DD for 'day', ISO datetime for 'hour'). byLevel optionally breaks down the count per LogLevel for severity-tinted rendering."
-    },
-    "TimeseriesResponse": {
-      "type": "object",
-      "properties": {
-        "buckets": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/TimeseriesBucket"
-          }
-        },
-        "from": {
-          "type": "string"
-        },
-        "to": {
-          "type": "string"
-        },
-        "interval": {
-          "type": "string",
-          "enum": [
-            "day",
-            "hour"
-          ]
-        }
-      },
-      "required": [
-        "buckets",
-        "from",
-        "to",
-        "interval"
-      ],
-      "additionalProperties": false,
-      "description": "Generic timeseries aggregate response. Reusable across logs, notifications, messages, etc."
-    },
-    "LogTimeseriesQuery": {
-      "type": "object",
-      "properties": {
-        "appIds": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "levels": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          }
-        },
-        "from": {
-          "type": "string"
-        },
-        "to": {
-          "type": "string"
-        },
-        "interval": {
-          "type": "string",
-          "enum": [
-            "day",
-            "hour"
-          ]
-        }
-      },
-      "additionalProperties": false,
-      "description": "Filter params for GET /logs/timeseries."
     },
     "LogLevel": {
       "type": "number",
@@ -301,17 +38,96 @@
       ],
       "description": "String name for each log level."
     },
-    "ApiErrorCode": {
+    "PushThreshold": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/LogLevel"
+        },
+        {
+          "type": "number",
+          "const": 5
+        }
+      ],
+      "description": "The lowest log level that pushes, or PUSH_OFF. Stored as a notification preference's `minimumLevel`."
+    },
+    "SubscriptionLevel": {
+      "type": "number",
+      "enum": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "description": "User subscription level. Mirrors User.subscriptionLevel in Lumber-API."
+    },
+    "SubscriptionLevelName": {
       "type": "string",
       "enum": [
-        "APP_LIMIT",
-        "SEAT_LIMIT",
-        "GUEST_LIMIT",
-        "ALREADY_MEMBER",
-        "ALREADY_READS",
-        "ALREADY_INVITED",
-        "HAS_ACCOUNT"
-      ]
+        "hobby",
+        "dev",
+        "pro",
+        "enterprise"
+      ],
+      "description": "String name for each subscription level, suitable for display and Redux state."
+    },
+    "SubscriptionLimits": {
+      "type": "object",
+      "properties": {
+        "apps": {
+          "type": "number"
+        },
+        "seats": {
+          "type": "number"
+        },
+        "apiKeys": {
+          "type": "number"
+        },
+        "logRetentionDays": {
+          "type": "number"
+        },
+        "monthlyLogs": {
+          "type": "number"
+        },
+        "realtimeLogs": {
+          "type": "boolean",
+          "description": "Whether real-time WebSocket log streaming is available."
+        },
+        "minPushLevel": {
+          "type": "number",
+          "description": "Minimum log level that triggers a push notification. Infinity means push is disabled."
+        }
+      },
+      "required": [
+        "apps",
+        "seats",
+        "apiKeys",
+        "logRetentionDays",
+        "monthlyLogs",
+        "realtimeLogs",
+        "minPushLevel"
+      ],
+      "additionalProperties": false
+    },
+    "SubscriptionPlan": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name, as every surface shows it."
+        },
+        "monthlyPrice": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Monthly price in US dollars: 0 for free, null when priced per customer."
+        }
+      },
+      "required": [
+        "name",
+        "monthlyPrice"
+      ],
+      "additionalProperties": false
     },
     "AppEncryptedKey": {
       "type": "object",
@@ -570,7 +386,7 @@
             "string",
             "null"
           ],
-          "description": "The part of their email before the"
+          "description": "The part of their email before the @, for anyone who hasn't set a name."
         },
         "color": {
           "type": [
@@ -2141,16 +1957,6 @@
       "additionalProperties": false,
       "description": "An organization that owns apps and pays for member usage. Team subscriptionLevel takes precedence over individual member levels."
     },
-    "SubscriptionLevel": {
-      "type": "number",
-      "enum": [
-        0,
-        1,
-        2,
-        3
-      ],
-      "description": "User subscription level. Mirrors User.subscriptionLevel in Lumber-API."
-    },
     "TeamMemberRecord": {
       "type": "object",
       "properties": {
@@ -2189,7 +1995,7 @@
             "string",
             "null"
           ],
-          "description": "Listed members only: the part of their email before the"
+          "description": "Listed members only: the part of their email before the @."
         },
         "color": {
           "type": [
@@ -2251,86 +2057,280 @@
       "additionalProperties": false,
       "description": "Filter params for GET /teams."
     },
-    "PushThreshold": {
-      "anyOf": [
-        {
-          "$ref": "#/definitions/LogLevel"
+    "TimeseriesBucket": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string"
         },
-        {
-          "type": "number",
-          "const": 5
+        "count": {
+          "type": "number"
+        },
+        "byLevel": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
         }
+      },
+      "required": [
+        "date",
+        "count"
       ],
-      "description": "The lowest log level that pushes, or PUSH_OFF. Stored as a notification preference's `minimumLevel`."
+      "additionalProperties": false,
+      "description": "A single time bucket in a timeseries response. date is an ISO date string (YYYY-MM-DD for 'day', ISO datetime for 'hour'). byLevel optionally breaks down the count per LogLevel for severity-tinted rendering."
     },
-    "SubscriptionLevelName": {
+    "TimeseriesResponse": {
+      "type": "object",
+      "properties": {
+        "buckets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TimeseriesBucket"
+          }
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "interval": {
+          "type": "string",
+          "enum": [
+            "day",
+            "hour"
+          ]
+        }
+      },
+      "required": [
+        "buckets",
+        "from",
+        "to",
+        "interval"
+      ],
+      "additionalProperties": false,
+      "description": "Generic timeseries aggregate response. Reusable across logs, notifications, messages, etc."
+    },
+    "LogTimeseriesQuery": {
+      "type": "object",
+      "properties": {
+        "appIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "interval": {
+          "type": "string",
+          "enum": [
+            "day",
+            "hour"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "Filter params for GET /logs/timeseries."
+    },
+    "Appearance": {
       "type": "string",
       "enum": [
-        "hobby",
-        "dev",
-        "pro",
-        "enterprise"
-      ],
-      "description": "String name for each subscription level, suitable for display and Redux state."
+        "system",
+        "dark",
+        "light"
+      ]
     },
-    "SubscriptionLimits": {
+    "TimeClock": {
+      "type": "string",
+      "enum": [
+        "24h",
+        "12h"
+      ],
+      "description": "A 24-hour clock (`19:15:44`) or a 12-hour one (`7:15:44 PM`)."
+    },
+    "TimeZoneChoice": {
+      "type": "string",
+      "enum": [
+        "local",
+        "utc"
+      ],
+      "description": "The device's own time zone, or UTC."
+    },
+    "TimeFormat": {
       "type": "object",
       "properties": {
-        "apps": {
-          "type": "number"
+        "clock": {
+          "$ref": "#/definitions/TimeClock"
         },
-        "seats": {
-          "type": "number"
-        },
-        "apiKeys": {
-          "type": "number"
-        },
-        "logRetentionDays": {
-          "type": "number"
-        },
-        "monthlyLogs": {
-          "type": "number"
-        },
-        "realtimeLogs": {
-          "type": "boolean",
-          "description": "Whether real-time WebSocket log streaming is available."
-        },
-        "minPushLevel": {
-          "type": "number",
-          "description": "Minimum log level that triggers a push notification. Infinity means push is disabled."
+        "zone": {
+          "$ref": "#/definitions/TimeZoneChoice"
         }
       },
       "required": [
-        "apps",
-        "seats",
-        "apiKeys",
-        "logRetentionDays",
-        "monthlyLogs",
-        "realtimeLogs",
-        "minPushLevel"
+        "clock",
+        "zone"
+      ],
+      "additionalProperties": false,
+      "description": "How a user reads times, on every device: the clock, and the zone that times, days and hours are in (the log list, the heatmap, pushes)."
+    },
+    "PushToken": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        },
+        "deviceId": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string",
+          "enum": [
+            "ios",
+            "android",
+            "web"
+          ]
+        },
+        "timeZone": {
+          "type": "string",
+          "description": "The device's IANA time zone, so a push can say a log's time as the device would."
+        }
+      },
+      "required": [
+        "token"
       ],
       "additionalProperties": false
     },
-    "SubscriptionPlan": {
+    "NotificationPreference": {
       "type": "object",
       "properties": {
-        "name": {
-          "type": "string",
-          "description": "Display name, as every surface shows it."
+        "enabled": {
+          "type": "boolean"
         },
-        "monthlyPrice": {
+        "minimumLevel": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "boolean",
+          "description": "Whether new notes on this app push, over the account's `notes`; missing follows the account's."
+        },
+        "lastReadAt": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "NotificationPreferences": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "minimumLevel": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "boolean",
+          "description": "Whether new notes on the user's apps push; on unless false."
+        },
+        "perApp": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/NotificationPreference"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "UserRecord": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "publicKey": {
+          "type": "string"
+        },
+        "appearance": {
+          "$ref": "#/definitions/Appearance"
+        },
+        "color": {
+          "type": "string"
+        },
+        "imageUrl": {
+          "type": "string"
+        },
+        "timeFormat": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TimeFormat"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null until the user picks one (DEFAULT_TIME_FORMAT). Missing from an API before it was kept."
+        },
+        "agreedToTermsVersion": {
+          "type": "string"
+        },
+        "notificationPreferences": {
+          "$ref": "#/definitions/NotificationPreferences"
+        },
+        "pushTokens": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PushToken"
+          }
+        },
+        "emailVerifiedAt": {
           "type": [
-            "number",
+            "string",
             "null"
           ],
-          "description": "Monthly price in US dollars: 0 for free, null when priced per customer."
+          "description": "When the address was confirmed, null until it is. Missing from an API before email confirmation."
+        },
+        "notesReadAt": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Per app, when the user last had its notes open, from any device. Missing from an API before it was kept."
         }
       },
       "required": [
-        "name",
-        "monthlyPrice"
+        "id",
+        "createdAt",
+        "updatedAt",
+        "email",
+        "notificationPreferences",
+        "pushTokens"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Public user profile returned from API."
     }
   }
 }

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -22,8 +23,9 @@ const validator = (name: string) => ajv.getSchema(`${schema.$id}#/definitions/${
 
 describe('contract/schema.json', () => {
   it('is generated from the current types (run `npm run contract` after changing one)', () => {
-    const { contractSchema, serialize } = require('../../scripts/contract.cjs')
-    expect(fs.readFileSync(path.join(contractDir, 'schema.json'), 'utf8')).toBe(serialize(contractSchema()))
+    // In a Node of its own: the generator loads an ES module with require, which Jest can't do on Node 22
+    const printed = execFileSync(process.execPath, [path.resolve(__dirname, '../../scripts/contract.cjs'), '--print'], { encoding: 'utf8' })
+    expect(fs.readFileSync(path.join(contractDir, 'schema.json'), 'utf8')).toBe(printed)
   }, 30_000)
 
   it('describes the ingestion body and the plaintext payload', () => {
