@@ -138,7 +138,7 @@ A plugin sends only the token to the API (`Authorization: Bearer <token>`) and e
 |--------|------|---------|
 | `LogIngestBody` | interface | `POST /logs`' body: `{ level, encrypted }` |
 | `LogData` | interface | What a log call takes beside its message: `requestId`, `traceId`, `context`, `metadata` and any other keys |
-| `buildLogPayload` | function | The `LogPayload` a log call encrypts, from its level, message, data and the plugin's automatic context |
+| `buildLogPayload` | function | The `LogPayload` a log call encrypts, from its level, message, data and the plugin's automatic context. The message, `requestId` and `traceId` always come out as text: another value becomes its JSON, an `Error` its name and message |
 | `DEFAULT_API_ENDPOINT` | constant | `https://api.lumber.infinitetoken.com` |
 | `LOG_KEY_VERSION` | constant | `LogEncrypted`'s `keyVersion` (1) |
 | `MAX_LOG_PAYLOAD_LENGTH` | constant | The longest `encrypted.payload` `POST /logs` takes (16 KB of base64); longer is refused with a 413 |

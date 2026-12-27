@@ -8,6 +8,7 @@ The shapes and known answers every Lumber client is tested against, whatever its
   - `apiKeys`: how an API key (`<token>.<encryptionKey>`) splits.
   - `encryption`: AES-256-GCM with a fixed key and nonce, so a plugin's encryption has to give these exact bytes (`payload` is base64 of the 16-byte tag and then the ciphertext, `nonce` the 12-byte IV).
   - `payloads`: the plaintext a log call builds from its level, message, data and the plugin's automatic context.
+  - `messages`: the text a message goes into the payload as when a caller passes something that isn't text (its compact JSON, or empty for none). Only for languages whose types let that happen; `payloads` has the same rule for request and trace ids.
   - `deliveryOutcomes` and `retryDelaysMs`: what each answer from `POST /logs` means, and how long to wait after each failure.
 
 ## In another language

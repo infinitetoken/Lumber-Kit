@@ -4,11 +4,29 @@ import { LogData, LogDeliveryOutcome, LogPayload } from '../types'
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 /**
+ * A value as the text a payload field holds: a string as it is, an Error as its name and message (it has no JSON of its
+ * own), anything else as its JSON, and '' for a missing one. Its types ask for a string, but a JavaScript caller can
+ * pass anything.
+ */
+const asText = (value: unknown): string => {
+  if (typeof value === 'string') return value
+  if (value == null) return ''
+  if (value instanceof Error) return String(value)
+  try {
+    return JSON.stringify(value) ?? String(value)
+  } catch {
+    // A circular object or a BigInt
+    return String(value)
+  }
+}
+
+/**
  * The plaintext a plugin encrypts for one log call: its level and message, requestId and traceId when given, the
  * plugin's automatic context (pid, hostname and the like) with the call's context over it, and the call's other keys
  * as metadata with its explicit metadata over them. A context or metadata that isn't an object (a string, an array) is
  * kept as an ordinary metadata key, since spreading it would turn `{ context: 'billing' }` into `{ 0: 'b', ... }`, and
- * a null one is left out. Every plugin builds the same payload: contract/vectors.json pins it for the other languages.
+ * a null one is left out. The message, requestId and traceId are always text: another value goes in as its JSON (an
+ * Error as its name and message), a missing message as '', and a null id is left out. Every plugin builds the same payload: contract/vectors.json pins it for the other languages.
  */
 export const buildLogPayload = (level: LogLevel, message: string, data?: LogData, autoContext?: Record<string, unknown>): LogPayload => {
   const { requestId, traceId, context: givenContext, metadata: givenMetadata, ...rest } = data ?? {}
@@ -21,9 +39,9 @@ export const buildLogPayload = (level: LogLevel, message: string, data?: LogData
   const mergedMetadata = Object.keys(rest).length > 0 ? { ...rest, ...(metadata ?? {}) } : metadata
   const mergedContext = autoContext && Object.keys(autoContext).length > 0 ? { ...autoContext, ...(context ?? {}) } : context
 
-  const payload: LogPayload = { level, message }
-  if (requestId !== undefined) payload.requestId = requestId
-  if (traceId !== undefined) payload.traceId = traceId
+  const payload: LogPayload = { level, message: asText(message) }
+  if (requestId != null) payload.requestId = asText(requestId)
+  if (traceId != null) payload.traceId = asText(traceId)
   if (mergedContext !== undefined) payload.context = mergedContext
   if (mergedMetadata !== undefined) payload.metadata = mergedMetadata
   return payload

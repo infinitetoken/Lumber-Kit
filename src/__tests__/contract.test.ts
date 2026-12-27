@@ -73,6 +73,23 @@ describe('contract/vectors.json', () => {
     expect(validator('LogPayload')(payload)).toBe(true)
   })
 
+  it.each(vectors.messages as { value: unknown; message: string }[])('puts a message in as text: $value', ({ value, message }) => {
+    const payload = buildLogPayload(1, value as string)
+    expect(payload).toEqual({ level: 1, message })
+    expect(validator('LogPayload')(payload)).toBe(true)
+  })
+
+  // JavaScript's own, which JSON can't carry to the other languages
+  it('puts an Error, a circular object and an undefined message in as text', () => {
+    const circular: Record<string, unknown> = {}
+    circular.self = circular
+    const message = (value: unknown) => buildLogPayload(3, value as string).message
+    expect(message(new TypeError('x is not a function'))).toBe('TypeError: x is not a function')
+    expect(message(circular)).toBe('[object Object]')
+    expect(message(10n)).toBe('10')
+    expect(message(undefined)).toBe('')
+  })
+
   it('decides what each answer means', () => {
     for (const { status, outcome } of vectors.deliveryOutcomes) expect([status, logDeliveryOutcome(status)]).toEqual([status, outcome])
     expect(validator('LogDeliveryOutcome')('pause')).toBe(true)

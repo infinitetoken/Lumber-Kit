@@ -146,6 +146,20 @@
       "payload": { "level": 3, "message": "Disk nearly full", "metadata": { "level": "high", "message": "ignored" } }
     },
     {
+      "name": "request and trace ids that aren't text become their JSON",
+      "level": 1,
+      "message": "Order placed",
+      "data": { "requestId": 42, "traceId": { "span": "a1" } },
+      "payload": { "level": 1, "message": "Order placed", "requestId": "42", "traceId": "{\"span\":\"a1\"}" }
+    },
+    {
+      "name": "null request and trace ids are left out",
+      "level": 1,
+      "message": "Order placed",
+      "data": { "requestId": null, "traceId": null },
+      "payload": { "level": 1, "message": "Order placed" }
+    },
+    {
       "name": "everything",
       "level": 4,
       "message": "DB connection lost ☠",
@@ -153,6 +167,13 @@
       "data": { "requestId": "r1", "traceId": "t1", "context": { "method": "connect" }, "metadata": { "retries": 3 }, "host": "10.0.0.5" },
       "payload": { "level": 4, "message": "DB connection lost ☠", "requestId": "r1", "traceId": "t1", "context": { "pid": 1, "hostname": "db-proxy", "method": "connect" }, "metadata": { "host": "10.0.0.5", "retries": 3 } }
     }
+  ],
+  "messages": [
+    { "value": "Server started", "message": "Server started" },
+    { "value": { "code": "E42", "tries": [1, 2] }, "message": "{\"code\":\"E42\",\"tries\":[1,2]}" },
+    { "value": 42, "message": "42" },
+    { "value": false, "message": "false" },
+    { "value": null, "message": "" }
   ],
   "deliveryOutcomes": [
     { "status": 200, "outcome": "sent" },
