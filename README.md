@@ -53,7 +53,9 @@ import { LogLevel, LogRecord, LogEncrypted, LogPayload, LogsQuery } from '@infin
 | `PUSH_OFF` | constant | A push threshold one past Fatal (5): log pushes off |
 | `PushThreshold` | type | A `LogLevel` or `PUSH_OFF`, stored as a preference's `minimumLevel` |
 | `normalizePushThreshold` | function | A threshold from any stored or sent value: past Fatal is off, not a number is Warn |
-| `PushData` | type | The `data` each push type carries (`log`, `note`, `device_link`, `device_link_answered`, `key_check`, `key_waiting`, `keys_shared`) |
+| `QUIET_ALERT_MINUTES` | constant | How long an app can log nothing before a quiet alert: 15, 60, 360 or 1440 minutes, stored as a preference's `quietMinutes` |
+| `isValidQuietMinutes` | function | Type guard for `QUIET_ALERT_MINUTES` values |
+| `PushData` | type | The `data` each push type carries (`log`, `note`, `device_link`, `device_link_answered`, `key_check`, `key_waiting`, `keys_shared`, `app_quiet`) |
 | `parsePushData` | function | A push's data as `PushData`, or `null` for data no Lumber push sends |
 
 ### Socket events

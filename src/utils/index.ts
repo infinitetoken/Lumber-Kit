@@ -1,6 +1,6 @@
 export * from './ingest'
 
-import { type ApiErrorCode, apiErrorCodes, APP_COLORS, DEFAULT_PUSH_THRESHOLD, DEFAULT_TIME_FORMAT, LogLevel, logLevels, PUSH_OFF, type PushThreshold, SubscriptionLevel, subscriptionLevels } from '../constants'
+import { type ApiErrorCode, apiErrorCodes, APP_COLORS, DEFAULT_PUSH_THRESHOLD, DEFAULT_TIME_FORMAT, LogLevel, logLevels, PUSH_OFF, type PushThreshold, QUIET_ALERT_MINUTES, SubscriptionLevel, subscriptionLevels } from '../constants'
 import { Appearance, DeviceLinkStatus, PushData, TeamMemberRecord, TimeClock, TimeFormat, TimeZoneChoice } from '../types'
 
 const appearanceValues: Appearance[] = ['system', 'dark', 'light']
@@ -98,6 +98,9 @@ export const normalizePushThreshold = (value: unknown): PushThreshold => {
   return Math.round(level) as PushThreshold
 }
 
+/** Whether a value is a quiet alert's wait, one of QUIET_ALERT_MINUTES. */
+export const isValidQuietMinutes = (value: unknown): value is number => QUIET_ALERT_MINUTES.includes(value as number)
+
 export const isApiErrorCode = (value: unknown): value is ApiErrorCode => (apiErrorCodes as readonly unknown[]).includes(value)
 
 /** The code in an API error response's body, or null when it has none. */
@@ -126,6 +129,8 @@ export const parsePushData = (data: unknown): PushData | null => {
       return isId(d.userId) ? { type: 'key_waiting', userId: d.userId } : null
     case 'keys_shared':
       return isId(d.appId) ? { type: 'keys_shared', appId: d.appId } : { type: 'keys_shared' }
+    case 'app_quiet':
+      return isId(d.appId) ? { type: 'app_quiet', appId: d.appId } : null
     default:
       return null
   }

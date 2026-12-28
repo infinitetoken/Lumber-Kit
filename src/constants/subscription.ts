@@ -36,14 +36,16 @@ export type SubscriptionLimits = {
   realtimeLogs: boolean
   /** Minimum log level that triggers a push notification. Infinity means push is disabled. */
   minPushLevel: number
+  /** Whether a push can say an app has stopped logging (Jay, 2026-12-28: Dev and up). */
+  quietAlerts: boolean
 }
 
 /** Per-level resource limits. Use Infinity to mean unlimited or disabled. */
 export const subscriptionLimits: Record<SubscriptionLevel, SubscriptionLimits> = {
-  [SubscriptionLevel.Hobby]: { apps: 5, seats: 1, apiKeys: 1, logRetentionDays: 7, monthlyLogs: 100000, realtimeLogs: false, minPushLevel: LogLevel.Fatal },
-  [SubscriptionLevel.Dev]: { apps: 10, seats: 5, apiKeys: 5, logRetentionDays: 30, monthlyLogs: 500000, realtimeLogs: true, minPushLevel: LogLevel.Error },
-  [SubscriptionLevel.Pro]: { apps: 20, seats: 20, apiKeys: 15, logRetentionDays: 90, monthlyLogs: 2000000, realtimeLogs: true, minPushLevel: LogLevel.Warn },
-  [SubscriptionLevel.Enterprise]: { apps: Infinity, seats: Infinity, apiKeys: Infinity, logRetentionDays: Infinity, monthlyLogs: Infinity, realtimeLogs: true, minPushLevel: LogLevel.Debug }
+  [SubscriptionLevel.Hobby]: { apps: 5, seats: 1, apiKeys: 1, logRetentionDays: 7, monthlyLogs: 100000, realtimeLogs: false, minPushLevel: LogLevel.Fatal, quietAlerts: false },
+  [SubscriptionLevel.Dev]: { apps: 10, seats: 5, apiKeys: 5, logRetentionDays: 30, monthlyLogs: 500000, realtimeLogs: true, minPushLevel: LogLevel.Error, quietAlerts: true },
+  [SubscriptionLevel.Pro]: { apps: 20, seats: 20, apiKeys: 15, logRetentionDays: 90, monthlyLogs: 2000000, realtimeLogs: true, minPushLevel: LogLevel.Warn, quietAlerts: true },
+  [SubscriptionLevel.Enterprise]: { apps: Infinity, seats: Infinity, apiKeys: Infinity, logRetentionDays: Infinity, monthlyLogs: Infinity, realtimeLogs: true, minPushLevel: LogLevel.Debug, quietAlerts: true }
 }
 
 /**

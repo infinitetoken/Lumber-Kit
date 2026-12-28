@@ -95,6 +95,10 @@
         "minPushLevel": {
           "type": "number",
           "description": "Minimum log level that triggers a push notification. Infinity means push is disabled."
+        },
+        "quietAlerts": {
+          "type": "boolean",
+          "description": "Whether a push can say an app has stopped logging (Jay, 2026-12-28: Dev and up)."
         }
       },
       "required": [
@@ -104,7 +108,8 @@
         "logRetentionDays",
         "monthlyLogs",
         "realtimeLogs",
-        "minPushLevel"
+        "minPushLevel",
+        "quietAlerts"
       ],
       "additionalProperties": false
     },
@@ -199,6 +204,10 @@
           ],
           "description": "How many days of its logs the app's team's plan keeps, null for no limit (and when missing)."
         },
+        "quietAlerts": {
+          "type": "boolean",
+          "description": "Whether the app's team's plan includes quiet alerts (subscriptionLimits). Missing means it doesn't."
+        },
         "logsCappedUntil": {
           "type": [
             "string",
@@ -264,6 +273,10 @@
             "null"
           ],
           "description": "How many days of its logs the app's team's plan keeps, null for no limit (and when missing)."
+        },
+        "quietAlerts": {
+          "type": "boolean",
+          "description": "Whether the app's team's plan includes quiet alerts (subscriptionLimits). Missing means it doesn't."
         },
         "logsCappedUntil": {
           "type": [
@@ -1418,6 +1431,23 @@
             "type"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "app_quiet"
+            },
+            "appId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "appId"
+          ],
+          "additionalProperties": false
         }
       ],
       "description": "The `data` a push notification carries, which the app reads to open the screen it's about. Expo delivers data as JSON, but some platforms want strings, so every value is one."
@@ -1431,7 +1461,8 @@
         "device_link_answered",
         "key_check",
         "key_waiting",
-        "keys_shared"
+        "keys_shared",
+        "app_quiet"
       ]
     },
     "ResponseMetadata": {
@@ -2224,6 +2255,10 @@
         "notes": {
           "type": "boolean",
           "description": "Whether new notes on this app push, over the account's `notes`; missing follows the account's."
+        },
+        "quietMinutes": {
+          "type": "number",
+          "description": "Push once this app has logged nothing for this many minutes (QUIET_ALERT_MINUTES), and again once it logs; missing is off."
         },
         "lastReadAt": {
           "type": "string"

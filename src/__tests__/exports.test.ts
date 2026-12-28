@@ -1,4 +1,4 @@
-import { apiErrorCodeOf, APP_COLORS, DEFAULT_ACCENT, DEFAULT_TIME_FORMAT, isApiErrorCode, isValidAppearance, isValidColor, isValidImageUrl, isValidLogLevel, isValidSubscriptionLevel, isValidTeamMemberRole, isValidTimeFormat, joinApiKey, LogLevel, logLevelColors, MAX_LOG_PAYLOAD_LENGTH, monthlyLogsCap, nameColor, normalizePushThreshold, normalizeTimeFormat, parsePushData, personColor, PUSH_OFF, resolveAppColor, splitApiKey, SubscriptionLevel, subscriptionLevels, subscriptionLimits, subscriptionPlans } from '../index'
+import { apiErrorCodeOf, APP_COLORS, DEFAULT_ACCENT, DEFAULT_TIME_FORMAT, isApiErrorCode, isValidAppearance, isValidColor, isValidImageUrl, isValidLogLevel, isValidQuietMinutes, isValidSubscriptionLevel, isValidTeamMemberRole, isValidTimeFormat, joinApiKey, LogLevel, logLevelColors, MAX_LOG_PAYLOAD_LENGTH, monthlyLogsCap, nameColor, normalizePushThreshold, normalizeTimeFormat, parsePushData, personColor, PUSH_OFF, QUIET_ALERT_MINUTES, resolveAppColor, splitApiKey, SubscriptionLevel, subscriptionLevels, subscriptionLimits, subscriptionPlans } from '../index'
 
 describe('isValidAppearance', () => {
   it('accepts valid values', () => {
@@ -244,6 +244,18 @@ describe('API error codes', () => {
   })
 })
 
+describe('quiet alerts', () => {
+  it('takes only the waits offered', () => {
+    expect(QUIET_ALERT_MINUTES).toEqual([15, 60, 360, 1440])
+    QUIET_ALERT_MINUTES.forEach((minutes) => expect(isValidQuietMinutes(minutes)).toBe(true))
+    for (const value of [0, 1, 30, -15, '15', null, undefined, NaN]) expect(isValidQuietMinutes(value)).toBe(false)
+  })
+
+  it('comes with Dev and up', () => {
+    expect(subscriptionLevels.map((level) => subscriptionLimits[level].quietAlerts)).toEqual([false, true, true, true])
+  })
+})
+
 describe('parsePushData', () => {
   it('reads each push type', () => {
     expect(parsePushData({ type: 'log', appId: 'a', logId: 'l', level: '3' })).toEqual({ type: 'log', appId: 'a', logId: 'l', level: '3' })
@@ -254,6 +266,7 @@ describe('parsePushData', () => {
     expect(parsePushData({ type: 'key_waiting', userId: 'u' })).toEqual({ type: 'key_waiting', userId: 'u' })
     expect(parsePushData({ type: 'keys_shared', appId: 'a' })).toEqual({ type: 'keys_shared', appId: 'a' })
     expect(parsePushData({ type: 'keys_shared' })).toEqual({ type: 'keys_shared' })
+    expect(parsePushData({ type: 'app_quiet', appId: 'a' })).toEqual({ type: 'app_quiet', appId: 'a' })
   })
 
   it('drops extra fields', () => {
@@ -264,6 +277,7 @@ describe('parsePushData', () => {
     expect(parsePushData({ type: 'log', appId: 'a' })).toBeNull()
     expect(parsePushData({ type: 'note', appId: '', noteId: 'n' })).toBeNull()
     expect(parsePushData({ type: 'key_check' })).toBeNull()
+    expect(parsePushData({ type: 'app_quiet' })).toBeNull()
     expect(parsePushData({ type: 'device_link_answered', deviceName: 'iPad' })).toBeNull()
     expect(parsePushData({ type: 'other', appId: 'a' })).toBeNull()
     expect(parsePushData(null)).toBeNull()

@@ -28,6 +28,8 @@ export interface NotificationPreference {
   minimumLevel?: number
   /** Whether new notes on this app push, over the account's `notes`; missing follows the account's. */
   notes?: boolean
+  /** Push once this app has logged nothing for this many minutes (QUIET_ALERT_MINUTES), and again once it logs; missing is off. */
+  quietMinutes?: number
   lastReadAt?: string
 }
 

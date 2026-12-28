@@ -17,5 +17,7 @@ export type PushData =
   | { type: 'key_waiting'; userId: string }
   /** Someone wrapped app keys for the reader. `appId` when it was one app (Lumber-API). */
   | { type: 'keys_shared'; appId?: string }
+  /** An app the reader set quiet alerts on stopped logging, or is logging again after one (Lumber-Socket). */
+  | { type: 'app_quiet'; appId: string }
 
 export type PushType = PushData['type']
